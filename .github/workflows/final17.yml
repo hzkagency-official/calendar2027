@@ -1,0 +1,38 @@
+name: Confirm closed 17LIVE ranking
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '7,22,37,52 * 14-31 12 *'
+    - cron: '7 */2 * 1-11 *'
+concurrency:
+  group: confirm-calendar-ranking
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: read
+    outputs:
+      phase: ${{ steps.confirm.outputs.phase }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check official daily results
+        id: confirm
+        env:
+          FINAL17_RECEIPT_KEY: ${{ secrets.FINAL17_RECEIPT_KEY }}
+        run: node .github/ranking/confirm.mjs
+  finish:
+    if: needs.verify.outputs.phase == 'final'
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Stop checks after final readback
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow disable final17.yml --repo "$GITHUB_REPOSITORY"
