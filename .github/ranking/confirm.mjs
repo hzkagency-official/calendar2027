@@ -1,8 +1,9 @@
 import {readFile, appendFile} from 'node:fs/promises';
-import {planContainers, loadContainer} from './official17.mjs';
+import {planContainers, loadContainer, validateCoverage} from './official17.mjs';
+import {request} from './request.mjs';
 const event=JSON.parse(await readFile(new URL('./event.json',import.meta.url),'utf8'));
 const begin=Date.parse(event.start), stop=Date.parse(event.end)+1000, now=Date.now();
-const send=(body,route='final17')=>fetch(event.site+'/api/'+route,{method:'POST',redirect:'error',signal:AbortSignal.timeout(25000),
+const send=(body,route='final17')=>request(event.site+'/api/'+route,{method:'POST',
   headers:{'content-type':'application/json',authorization:'Bearer '+process.env.FINAL17_RECEIPT_KEY},body:JSON.stringify(body)});
 const result=async status=>{
   console.log('Final check:',status);
@@ -10,18 +11,33 @@ const result=async status=>{
 };
 async function main(){
   if(now<begin){await result('upcoming');return}
-  const ranking=await fetch(event.site+'/ranking.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
+  const ranking=await request(event.site+'/ranking.json',{cache:'no-store'});
   if(!ranking.ok)throw Error('Ranking unavailable: '+ranking.status);
   const snapshot=await ranking.json();if(snapshot.event.key!==event.key)throw Error('Different event');
   if(snapshot.phase==='final'){await result('final');return}
   const dateForPlan=now<stop?now:stop-1;
   const project=new URL(event.official).pathname.split('/')[1];
-  const refs=await fetch('https://webcdn.17app.co/campaign/projects/'+project+'/references.json',{cache:'no-store',signal:AbortSignal.timeout(15000)});
-  if(!refs.ok)throw Error('Official calendar unavailable: '+refs.status);
-  const days=planContainers(event,await refs.json(),dateForPlan);
+  const url='https://webcdn.17app.co/campaign/projects/'+project+'/references.json';
+  const refs=await request(url,{cache:'no-store'}).catch(()=>null);
+  let days;
+  if(refs?.ok){
+    days=planContainers(event,await refs.json(),dateForPlan);
+  } else {
+    // A closed event requires a fresh official date mapping before settlement.
+    if(now>=stop || (refs && ![408,500,502,503,504].includes(refs.status)))throw Error('Official calendar unavailable');
+    const saved=JSON.parse(await readFile(new URL('./dates.json',import.meta.url),'utf8'));
+    if(saved.event!==event.key || saved.source!==url)throw Error('Wrong cached calendar');
+    days=saved.dates.filter(d=>d.start<=dateForPlan);
+    validateCoverage(event,days,dateForPlan);
+    console.log('Official calendar unavailable; using verified dates to read fresh scores');
+  }
   const receipt=[];
   for(const day of days){
-    const rows=await loadContainer(day.id);
+    const rows=await loadContainer(day.id,async url=>{
+      const response=await request(url,{cache:'no-store'});
+      if(!response.ok)throw Error('Official daily read failed: HTTP '+response.status);
+      return response.json();
+    });
     if(!rows.length && day.start+86400000<=now)throw Error('Empty closed daily container');
     receipt.push({...day,end:day.start+86400000,rows});
   }

@@ -1,0 +1,62 @@
+{
+  "event": "hazuki-calendar-2027",
+  "source": "https://webcdn.17app.co/campaign/projects/26174-2611-ag445/references.json",
+  "dates": [
+    {
+      "start": 1796050800000,
+      "id": "6c599f3f-9020-4fc2-be67-ce3a6acf5abd"
+    },
+    {
+      "start": 1796137200000,
+      "id": "de979ad1-2781-4504-83c5-1ca3cfb34d7e"
+    },
+    {
+      "start": 1796223600000,
+      "id": "e57a9c61-033e-43ed-bb1e-8ee95fa1e9e7"
+    },
+    {
+      "start": 1796310000000,
+      "id": "c36565c0-0b7c-475e-aeda-a232a8312c24"
+    },
+    {
+      "start": 1796396400000,
+      "id": "45ea52d2-111b-4016-89e9-311c84083813"
+    },
+    {
+      "start": 1796482800000,
+      "id": "c958b6c3-fcc5-486c-a6a3-10726b1a0d5d"
+    },
+    {
+      "start": 1796569200000,
+      "id": "9d0a8833-904d-45e4-8664-8c69b23b0b26"
+    },
+    {
+      "start": 1796655600000,
+      "id": "dbcf8140-dc28-4520-ae64-c784327a70b4"
+    },
+    {
+      "start": 1796742000000,
+      "id": "791772d5-94e4-4ac4-b2e8-be4bcecebe6d"
+    },
+    {
+      "start": 1796828400000,
+      "id": "c948e0d7-1b1d-48c0-b541-667cbac067ea"
+    },
+    {
+      "start": 1796914800000,
+      "id": "f8b3e61f-dfc5-467d-820f-5f0a007f2cb9"
+    },
+    {
+      "start": 1797001200000,
+      "id": "99bfb924-cf53-4899-9f60-129ef81b7e0a"
+    },
+    {
+      "start": 1797087600000,
+      "id": "496f604c-26ac-491e-9412-bebfb4625570"
+    },
+    {
+      "start": 1797174000000,
+      "id": "aeeca90b-5bab-4ad2-9917-e00c4f63cb05"
+    }
+  ]
+}
