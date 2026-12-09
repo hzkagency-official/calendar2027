@@ -59,7 +59,7 @@ export async function loadContainer(id, get = json) {
       ensure(u && typeof u.userID === 'string' && u.userID && typeof u.displayName === 'string' &&
         Number.isSafeInteger(r.score) && r.score >= 0 && !users.has(u.userID), '日別行が不正または重複');
       users.add(u.userID);
-      rows.push({name:u.displayName, raw:r.score, photo:typeof u.picture==='string' && /^[a-z0-9._-]+$/i.test(u.picture)
+      rows.push({name:u.displayName, profileId:u.userID, raw:r.score, photo:typeof u.picture==='string' && /^[a-z0-9._-]+$/i.test(u.picture)
         ? 'https://cdn.17app.co/THUMBNAIL_' + u.picture : undefined});
     }
     cursor = body.nextCursor;
