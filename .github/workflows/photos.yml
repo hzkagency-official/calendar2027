@@ -1,0 +1,22 @@
+name: Refresh official profile photos
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '4,14,24,34,44,54 * * * *'
+concurrency:
+  group: calendar-profile-photos
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Compare official profile photos and publish changes
+        env:
+          PROFILE_WRITE_KEY: ${{ secrets.PROFILE_WRITE_KEY }}
+        run: node .github/ranking/sync-photos.mjs
