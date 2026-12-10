@@ -1,5 +1,6 @@
 import {createHash} from 'node:crypto';
 import {officialPhoto} from './profile-photo.mjs';
+import {syncPresence} from './presence.mjs';
 
 const origin='https://calendar2027.hazukiagency-info.chatgpt.site';
 const secret=process.env.PROFILE_WRITE_KEY;
@@ -8,6 +9,8 @@ const headers={authorization:'Bearer '+secret};
 const response=await fetch(origin+'/api/profile-targets',{headers,redirect:'error',signal:AbortSignal.timeout(20000)});
 if(!response.ok)throw Error('Cannot read profile targets: HTTP '+response.status);
 const targets=await response.json();
+try { await syncPresence(origin, headers, targets); }
+catch (error) { console.error(error.message); process.exitCode = 1; }
 let refreshed=0, unchanged=0, failures=0;
 async function update(member){
   const observed=Date.now();
