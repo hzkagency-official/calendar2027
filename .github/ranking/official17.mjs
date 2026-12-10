@@ -53,7 +53,9 @@ export async function loadContainer(id, get = json) {
     const url = new URL('https://wap-api.17app.co/api/v1/leaderboards/eventory');
     url.search = new URLSearchParams({containerID:id, cursor, count:'100'});
     const body = await get(url);
-    ensure(body.type === id && Array.isArray(body.data) && Object.hasOwn(body,'nextCursor'), 'コンテナ応答が不完全');
+    if (body?.type !== id || !Array.isArray(body.data) || !Object.hasOwn(body, 'nextCursor')) {
+      throw new IncompleteContainerError('コンテナ応答が不完全');
+    }
     for (const r of body.data) {
       const u = r.userInfo;
       ensure(u && typeof u.userID === 'string' && u.userID && typeof u.displayName === 'string' &&
@@ -66,5 +68,26 @@ export async function loadContainer(id, get = json) {
     ensure(cursor === null || typeof cursor === 'string', 'ページ送りが不正');
   } while (cursor);
   return rows;
+}
+
+export class IncompleteContainerError extends Error {}
+
+export async function readDay(day, get, now, pause) {
+  const date = jstDay(day.start);
+  for (const delay of [5000, 15000, 30000, 0]) {
+    try {
+      const rows = await loadContainer(day.id, get);
+      if (!rows.length && day.start + dayMs <= now) {
+        throw new IncompleteContainerError('終了した日の日別データが空です');
+      }
+      return rows;
+    } catch (error) {
+      if (!delay || !(error instanceof IncompleteContainerError)) {
+        throw new Error(date + ' JST: ' + error.message, {cause: error});
+      }
+      console.warn(date + ' JST: ' + error.message + '。' + delay / 1000 + '秒後に再取得します');
+      await pause(delay);
+    }
+  }
 }
 

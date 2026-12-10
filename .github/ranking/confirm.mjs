@@ -1,5 +1,6 @@
 import {readFile, appendFile} from 'node:fs/promises';
-import {planContainers, loadContainer, validateCoverage} from './official17.mjs';
+import {setTimeout as wait} from 'node:timers/promises';
+import {planContainers, readDay, validateCoverage} from './official17.mjs';
 import {request} from './request.mjs';
 const event=JSON.parse(await readFile(new URL('./event.json',import.meta.url),'utf8'));
 const begin=Date.parse(event.start), stop=Date.parse(event.end)+1000, now=Date.now();
@@ -33,12 +34,11 @@ async function main(){
   }
   const receipt=[];
   for(const day of days){
-    const rows=await loadContainer(day.id,async url=>{
+    const rows=await readDay(day,async url=>{
       const response=await request(url,{cache:'no-store'});
       if(!response.ok)throw Error('Official daily read failed: HTTP '+response.status);
       return response.json();
-    });
-    if(!rows.length && day.start+86400000<=now)throw Error('Empty closed daily container');
+    }, now, wait);
     receipt.push({...day,end:day.start+86400000,rows});
   }
   console.log('Official daily containers read:',days.length);
